@@ -13,6 +13,11 @@ site.urlEncodedTitle = encodeURIComponent(site.title);
 site.urlEncodedUrl = encodeURIComponent(site.url);
 site.urlEncodedImage = encodeURIComponent(site.imageUrl);
 site.urlEncodedTags = encodeURIComponent(site.imageUrl);
+// This project's entry in sites.json
+site.id = "ananda-marga-fasting-calendar";
+site.sitesUrl = "https://infinite-happiness.github.io/assets/nav/sites.json";
+// Copy of sites.json written by run.py, used when the live file can't be loaded
+site.sitesFallbackSrc = "data/sites.fallback.js";
 const urlParams = new URLSearchParams(window.location.search);
 
 layout.head = function () {
@@ -75,9 +80,65 @@ layout.bottom_content = function () {
     site.downloadUrl +
     `" rel="nofollow noopener">Download AMSFC to Your Computer</a><br>
   </p>
+  <div id="also_see"></div>
 `
   );
 };
+
+// "Also See" card listing every other published site in sites.json
+layout.also_see = function (sites) {
+  const items = sites
+    .filter((entry) => entry.published && entry.id !== site.id)
+    .map((entry) => {
+      const features = (entry.features || [])
+        .map((feature) => `<li>${escapeHtml(feature)}</li>`)
+        .join("");
+      return `
+      <li>
+        <a class="yellow10-text" href="${escapeHtml(entry.url)}" target="_blank">${escapeHtml(entry.title)}</a><br>
+        ${escapeHtml(entry.description)}
+        ${features && `<ul style="padding-left: 1.5rem;">${features}</ul>`}
+      </li>`;
+    })
+    .join("");
+
+  return `
+  <article class="yellow2 border yellow10-border">
+    <h3>Also See</h3>
+    <ul style="padding-left: 1.5rem;">${items}
+    </ul>
+    <p>
+      <em>Dhruvásmrti</em>
+    </p>
+  </article>
+`;
+};
+
+function escapeHtml(text) {
+  const element = document.createElement("div");
+  element.textContent = text;
+  return element.innerHTML.replace(/"/g, "&quot;");
+}
+
+// A script tag, unlike fetch, can also load the copy when the page is opened from disk
+function loadSitesFallback() {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = site.sitesFallbackSrc;
+    script.onload = () => resolve(window.sitesFallback);
+    script.onerror = () => reject(new Error("Could not load " + script.src));
+    document.head.appendChild(script);
+  });
+}
+
+function loadSites() {
+  return fetch(site.sitesUrl)
+    .then((response) => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
+    .catch(loadSitesFallback);
+}
 
 //scripts here
 document.body.style.visibility = "hidden";
@@ -124,6 +185,14 @@ document.addEventListener(
     document.getElementById("bottom_content").innerHTML =
       layout.bottom_content();
     document.body.style.visibility = "visible";
+
+    loadSites()
+      .then((data) => {
+        document.getElementById("also_see").innerHTML = layout.also_see(
+          data.sites,
+        );
+      })
+      .catch((e) => console.log("loadSites error:", e));
 
     if (urlParams.has("d") || urlParams.has("debug")) {
       eruda.init();
