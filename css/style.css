@@ -44,6 +44,16 @@ video {
     cursor: pointer
 }
 
+/* The yellow helper classes are fixed light colors, so dark mode overrides them */
+body.dark.yellow1,
+body.dark .yellow1 {
+    background-color: #1c1b14 !important
+}
+
+body.dark .yellow2 {
+    background-color: #2b2915 !important
+}
+
 .month-1+ :not(.month-1),
 .month-2+ :not(.month-2),
 .month-3+ :not(.month-3),

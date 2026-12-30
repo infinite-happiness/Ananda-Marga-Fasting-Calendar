@@ -79,6 +79,17 @@ layout.calculator_advanced = function () {
                                 <span><i>dark_mode</i></span>
                             </label>
                         </nav>
+
+                        <div class="divider"></div>
+                        <nav class="tiny-margin">
+                            <div class="max">
+                                <div>Dark Mode</div>
+                            </div>
+                            <label class="switch icon">
+                                <input type="checkbox" :checked="isDarkMode()" @change="setDarkMode($event.target.checked)">
+                                <span><i>dark_mode</i></span>
+                            </label>
+                        </nav>
                     </article>
 
                     <div class="field label suffix border margin">

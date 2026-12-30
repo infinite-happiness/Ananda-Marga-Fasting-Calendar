@@ -75,11 +75,6 @@ layout.bottom_content = function () {
     site.downloadUrl +
     `" rel="nofollow noopener">Download AMSFC to Your Computer</a><br>
   </p>
-  <article class="yellow2 border yellow10-border">
-    Do you need an ideological website? Now providing website software for projects, events and youtube based courses.
-    Example:
-    <a class="yellow10-text" href="https://meditationsteps.se/" target="_blank" rel="nofollow noopener">https://meditationsteps.se/</a>
-  </article>
 `
   );
 };
@@ -101,7 +96,26 @@ function isInIframe() {
   }
 }
 
+// Dark mode is stored apart from the "calendar" settings, so it is always remembered
+function isDarkMode() {
+  try {
+    return localStorage.getItem("darkMode") === "true";
+  } catch (e) {
+    return false;
+  }
+}
+
+function setDarkMode(enabled) {
+  document.body.classList.toggle("dark", enabled);
+  try {
+    localStorage.setItem("darkMode", enabled);
+  } catch (e) {
+    console.log("setDarkMode error:", e);
+  }
+}
+
 document.body.classList.add("yellow1");
+document.body.classList.toggle("dark", isDarkMode());
 document.addEventListener(
   "DOMContentLoaded",
   function () {
