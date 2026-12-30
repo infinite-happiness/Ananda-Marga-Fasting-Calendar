@@ -3,7 +3,7 @@ window.sitesFallback = {
   "sites": [
     {
       "id": "ananda-marga-fasting-calendar",
-      "title": "Ánanda Márga Fasting Calendar",
+      "title": "Ánanda Márga Fasting Calendar",
       "label": "Fasting",
       "description": "Lunar based fasting dates for any year, location and time zone, with calendar export",
       "url": "https://infinite-happiness.github.io/Ananda-Marga-Fasting-Calendar/",
@@ -36,9 +36,9 @@ window.sitesFallback = {
     },
     {
       "id": "ananda-marga-guide",
-      "title": "Ánanda Márga Guide",
-      "label": "Ánanda Márga",
-      "description": "An overview of Ánanda Márga.",
+      "title": "Ánanda Márga Guide",
+      "label": "Ánanda Márga",
+      "description": "An overview of Ánanda Márga.",
       "url": "https://infinite-happiness.github.io",
       "icon": "https://infinite-happiness.github.io/assets/img/icons/ananda-marga-guide-256x256.webp",
       "published": false,
