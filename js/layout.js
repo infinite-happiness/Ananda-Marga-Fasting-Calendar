@@ -12,7 +12,7 @@ site.tags = "Ananda Marga, Fasting, Calendar, Yoga, Tantra";
 site.urlEncodedTitle = encodeURIComponent(site.title);
 site.urlEncodedUrl = encodeURIComponent(site.url);
 site.urlEncodedImage = encodeURIComponent(site.imageUrl);
-site.urlEncodedTags = encodeURIComponent(site.imageUrl);
+site.urlEncodedTags = encodeURIComponent(site.tags);
 // This project's entry in sites.json
 site.id = "ananda-marga-fasting-calendar";
 site.sitesUrl = "https://infinite-happiness.github.io/assets/nav/sites.json";
@@ -31,6 +31,43 @@ layout.head = function () {
   // script src won't work here, see below
 };
 
+// Share targets listed in the Share dropdown of the navbar
+layout.share_links = function () {
+  const { urlEncodedTitle: title, urlEncodedUrl: url } = site;
+  const links = [
+    ["WhatsApp", `https://api.whatsapp.com/send?text=${title}%20${url}`],
+    ["Telegram", `https://telegram.me/share/url?text=${title}&url=${url}`],
+    ["Messenger", `fb-messenger://share/?app_id=1468699796783355&link=${url}`],
+    ["FaceBook", `https://www.facebook.com/share.php?u=${url}`],
+    ["X (Twitter)", `https://twitter.com/intent/tweet?text=${title}+${url}`],
+    ["LinkedIn", `https://www.linkedin.com/shareArticle?mini=true&url=${url}&title=${title}`],
+    ["Email", `mailto:?subject=${title}&body=${url}`],
+    ["Reddit", `http://www.reddit.com/submit/?url=${url}&title=${title}`],
+    ["Pinterest", `https://www.pinterest.com/pin/create/button/?url=${url}&media=${site.urlEncodedImage}&description=${title}`],
+    ["Blogger", `https://www.blogger.com/blog-this.g?u=${url}&n=${title}`],
+    ["Tumblr", `https://www.tumblr.com/widgets/share/tool?canonicalUrl=${url}&title=${title}&tags=${site.urlEncodedTags}&caption=${title}`],
+  ];
+  return links
+    .map(([name, href]) => `<a href="${href}" target="_blank" rel="nofollow noopener">${name}</a>`)
+    .join("");
+};
+
+// Copies the site URL and briefly confirms it in the clicked menu item
+function copySiteLink(event) {
+  // Keeps the click from reaching the menu, which would close it before the confirmation shows
+  event.stopPropagation();
+  const item = event.currentTarget;
+  navigator.clipboard
+    .writeText(site.url)
+    .then(() => {
+      item.textContent = "Copied!";
+      setTimeout(() => {
+        item.textContent = "Copy link";
+      }, 2000);
+    })
+    .catch((e) => console.log("copySiteLink error:", e));
+}
+
 layout.header = function () {
   return `
 <nav id="navbar_main" class="yellow2" :class="isInIframe()?'padding':'top'">
@@ -38,18 +75,31 @@ layout.header = function () {
     <i><img src="media/android-chrome-192x192.png"></i>
     <div>Calendar</div>
   </a>
-  <a href="share.html">
+  <div class="nav-dropdown" tabindex="0">
     <i>share</i>
     <div>Share</div>
-  </a>
-  <a href="fasting.html">
-    <i>no_meals</i>
-    <div>Fasting</div>
-  </a>
-  <a href="science.html">
-    <i>routine</i>
-    <div>Science</div>
-  </a>
+    <menu class="no-wrap" onclick="document.activeElement.blur()">
+      <a onclick="copySiteLink(event)">Copy link</a>
+      <a href="share.html#embed">Embed</a>
+      <a href="share.html#download">Download</a>
+      <hr>
+      ${layout.share_links()}
+    </menu>
+  </div>
+  <div class="nav-dropdown" tabindex="0">
+    <i>school</i>
+    <div>Learn</div>
+    <menu class="no-wrap left" onclick="document.activeElement.blur()">
+      <a class="row" href="fasting.html">
+        <i>no_meals</i>
+        <div>Fasting</div>
+      </a>
+      <a class="row" href="science.html">
+        <i>routine</i>
+        <div>Science</div>
+      </a>
+    </menu>
+  </div>
 </nav>
 `;
 };
