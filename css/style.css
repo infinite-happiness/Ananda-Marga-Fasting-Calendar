@@ -95,6 +95,16 @@ video {
     padding-block: .5rem;
 }
 
+/* Long news entries wrap instead of widening the menu */
+#news_menu {
+    inline-size: 20rem;
+}
+
+/* Beer CSS forces "white-space: inherit" on menu contents, hence !important */
+#news_menu > a.news-item > span {
+    white-space: normal !important;
+}
+
 /* Stretches the link of a news card over the whole card */
 #news_list article {
     position: relative;
