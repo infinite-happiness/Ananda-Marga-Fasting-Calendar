@@ -78,7 +78,12 @@ layout.header = function () {
   <div class="nav-dropdown" tabindex="0">
     <i>share</i>
     <div>Share</div>
-    <menu class="no-wrap" onclick="document.activeElement.blur()">
+    <menu class="no-wrap yellow2" onclick="document.activeElement.blur()">
+      <a class="row yellow10" href="${site.githubUrl}" target="_blank" rel="nofollow noopener">
+        <i>star</i>
+        <div>Star on GitHub</div>
+      </a>
+      <hr>
       <a onclick="copySiteLink(event)">Copy link</a>
       <a href="share.html#embed">Embed</a>
       <a href="share.html#download">Download</a>
@@ -89,14 +94,25 @@ layout.header = function () {
   <div class="nav-dropdown" tabindex="0">
     <i>school</i>
     <div>Learn</div>
-    <menu class="no-wrap left" onclick="document.activeElement.blur()">
+    <menu class="no-wrap left yellow2" onclick="document.activeElement.blur()">
       <a class="row" href="fasting.html">
         <i>no_meals</i>
-        <div>Fasting</div>
+        <div>Fasting System</div>
       </a>
       <a class="row" href="science.html">
         <i>routine</i>
-        <div>Science</div>
+        <div>Astronomical Science of Fasting Days</div>
+      </a>
+    </menu>
+  </div>
+  <div class="nav-dropdown" tabindex="0">
+    <i>newspaper</i>
+    <div>News</div>
+    <menu id="news_menu" class="no-wrap left yellow2" onclick="document.activeElement.blur()">
+      <hr>
+      <a class="row" href="news.html">
+        <i>list</i>
+        <div>All news</div>
       </a>
     </menu>
   </div>
@@ -190,10 +206,57 @@ function loadSites() {
     .catch(loadSitesFallback);
 }
 
+// Lists the latest entries of data/news.js above "All news" in the News menu
+layout.news_menu_items = function (news) {
+  return news
+    .slice(0, 5)
+    .map(
+      ({ date, text, link }) =>
+        `<a class="news-item" href="${escapeHtml(link || "news.html")}">
+        <small class="yellow10-text">${escapeHtml(date)}</small>
+        <span>${escapeHtml(text)}</span>
+      </a>`,
+    )
+    .join("");
+};
+
+// One card per entry on the news page
+layout.news_cards = function (news) {
+  return news
+    .map(({ date, text, link }) => {
+      const content = link
+        ? `<a class="yellow10-text" href="${escapeHtml(link)}">${escapeHtml(text)}</a>`
+        : escapeHtml(text);
+      return `
+  <article class="yellow2 border yellow10-border">
+    <time class="small" datetime="${escapeHtml(date)}">${escapeHtml(date)}</time>
+    <p>${content}</p>
+  </article>`;
+    })
+    .join("");
+};
+
+function showNews() {
+  const news = window.news || [];
+  document
+    .getElementById("news_menu")
+    .insertAdjacentHTML("afterbegin", layout.news_menu_items(news));
+  const list = document.getElementById("news_list");
+  if (list) list.innerHTML = layout.news_cards(news);
+}
+
+// The browser's own jump to #anchor happens while the page is still hidden, so it is repeated
+function scrollToHash() {
+  const id = window.location.hash.slice(1);
+  const target = id && document.getElementById(id);
+  if (target) target.scrollIntoView();
+}
+
 //scripts here
 document.body.style.visibility = "hidden";
 // obfuscate script tag to make js files load: https://stackoverflow.com/a/17542683
 document.write('<script defer src="js/alpine3.min.js"><\/script>');
+document.write('<script src="data/news.js"><\/script>');
 if (urlParams.has("d") || urlParams.has("debug")) {
   document.write('<script src="js/eruda.js"><\/script>');
 }
@@ -235,12 +298,17 @@ document.addEventListener(
     document.getElementById("bottom_content").innerHTML =
       layout.bottom_content();
     document.body.style.visibility = "visible";
+    requestAnimationFrame(scrollToHash);
+
+    showNews();
 
     loadSites()
       .then((data) => {
         document.getElementById("also_see").innerHTML = layout.also_see(
           data.sites,
         );
+        // The "Also See" card only gets its height here
+        if (window.location.hash === "#also_see") scrollToHash();
       })
       .catch((e) => console.log("loadSites error:", e));
 

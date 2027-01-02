@@ -49,6 +49,7 @@ generate_sitemap(
     [
         ("index.html", "monthly", 1.0, True),
         ("science.html", "yearly", 0.6, False),
+        ("news.html", "monthly", 0.5, False),
         # "fasting.html", # should be added here later, but for now it's better that the root page is displayed on Google, which could otherwise display the fasting page for ananda marga fasting searches
     ],
 )
