@@ -332,6 +332,8 @@ function setDarkMode(enabled) {
   } catch (e) {
     console.log("setDarkMode error:", e);
   }
+  // Lets every dark mode control re-read the saved value, so it is dispatched after saving
+  window.dispatchEvent(new CustomEvent("darkmodechange"));
 }
 
 document.body.classList.add("yellow1");

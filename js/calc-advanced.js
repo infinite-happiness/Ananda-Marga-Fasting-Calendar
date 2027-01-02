@@ -86,8 +86,8 @@ layout.calculator_advanced = function () {
                                 <div>Dark Mode</div>
                             </div>
                             <label class="switch icon">
-                                <input type="checkbox" :checked="isDarkMode()" @change="setDarkMode($event.target.checked)">
-                                <span><i>dark_mode</i></span>
+                                <input type="checkbox" x-data="{ dark: isDarkMode() }" @darkmodechange.window="dark = isDarkMode()" :checked="dark" @change="setDarkMode($event.target.checked)">
+                                <span><i>contrast</i></span>
                             </label>
                         </nav>
                     </article>

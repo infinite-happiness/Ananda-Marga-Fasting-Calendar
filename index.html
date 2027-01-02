@@ -344,9 +344,22 @@
 
 	<main class="responsive">
 		<div id="calculator" x-data="calculator()">
-			<h1 :style="{marginTop:isInIframe()?'':'100px', fontSize:isInIframe()?'1.1rem':'1.7rem'}">
+			<h1 style="display: flex; align-items: center; gap: 0.5rem;" :style="{marginTop:isInIframe()?'':'100px', fontSize:isInIframe()?'1.1rem':'1.7rem'}">
 				<i class="margin"><img src="media/android-chrome-192x192.png"></i>
 				Ananda Marga Scientific Fasting Calendar
+
+                <a href="export.html" class="button transparent circle" style="margin: 0 0 0 auto;"
+                    title="Export" aria-label="Export">
+                    <i>download</i>
+                </a>
+
+				<!-- Listens for "darkmodechange" to follow changes made by the settings switch -->
+				<button style="margin: 0;" type="button" class="transparent circle" x-data="{ dark: isDarkMode() }"
+					@darkmodechange.window="dark = isDarkMode()" @click="setDarkMode(!dark)"
+					:title="dark ? 'Switch to light mode' : 'Switch to dark mode'"
+					:aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'">
+					<i>contrast</i>
+				</button>
 			</h1>
 			<h6 class="small italic no-margin">Átmamokṣárthaḿ jagat hitáya ca</h6>
 
@@ -437,15 +450,15 @@
 								<a x-show="showOffice365Calendar"
 									:href="msOffice365CalendarUrl(row.tithi, row.fastingDTTZ)" target="_blank"
 									rel="nofollow noopener" title="Add To Microsoft 365 Office">
-									<i class="tiny-margin""><img src=" media/external/ms-office-365-icon.webp"></i>
+									<i class="tiny-margin"><img src="media/external/ms-office-365-icon.webp"></i>
 								</a>
 								<a x-show="showAndroidCalendar" :href="androidCalendarUrl(row.tithi, row.fastingDTTZ)"
 									target="_blank" rel="nofollow noopener" title="Add To Android Calendar">
-									<i class="tiny-margin""><img src=" media/external/Android_robot.svg.png"></i>
+									<i class="tiny-margin"><img src="media/external/Android_robot.svg.png"></i>
 								</a>
 								<a x-show="showiOSCalendar" :href="iOSCalendarUrl(row.tithi, row.fastingDTTZ)"
 									target="_blank" rel="nofollow noopener" title="Add To iOS Calendar">
-									<i class="tiny-margin""><img src=" media/external/iOS-Logo-2017-500x333.jpg"></i>
+									<i class="tiny-margin"><img src="media/external/iOS-Logo-2017-500x333.jpg"></i>
 								</a>
 							</td>
 							<template x-if="showTithiDetails">
