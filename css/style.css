@@ -110,6 +110,11 @@ video {
     position: relative;
 }
 
+/* Beer CSS positions every element, which would keep the stretched link inside its paragraph */
+#news_list article :is(p, a) {
+    position: static;
+}
+
 #news_list article a::after {
     content: "";
     position: absolute;
