@@ -106,6 +106,27 @@ video {
     inset: 0;
 }
 
+/* Orange dot for unread news. The icon clips its children, so its dot is painted as a background */
+#news_icon.unread {
+    background-image: radial-gradient(circle at calc(100% - .3rem) .3rem, #f57f17 .25rem, transparent .3rem);
+}
+
+#news_menu > a.unread > small::after,
+#news_list article.unread > time::after {
+    content: "";
+    display: inline-block;
+    inline-size: .5rem;
+    block-size: .5rem;
+    margin-inline-start: .4rem;
+    border-radius: 50%;
+    background-color: #f57f17;
+}
+
+/* News without a link is still marked as read by clicking its card */
+#news_list article.unread {
+    cursor: pointer;
+}
+
 /* Keeps the targets of news links clear of the fixed navbar */
 #licence,
 #export,

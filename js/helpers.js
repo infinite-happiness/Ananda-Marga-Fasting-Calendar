@@ -316,13 +316,13 @@ function exporter() {
         doExport(format) {
             const rows = this.includedExportRows;
             if (rows.length === 0) { alert("No dates selected for export."); return; }
-            
+
             const filename = ext => buildExportFilename(this.startingDate, this.endingDate, ext);
-            const settings = { 
-                selectedTimeZone: this.selectedTimeZone, 
-                fastingDayAsAllDayEvent: this.fastingDayAsAllDayEvent, 
-                fastingEventStartTime: this.fastingEventStartTime, 
-                fastingEventDuration: this.fastingEventDuration 
+            const settings = {
+                selectedTimeZone: this.selectedTimeZone,
+                fastingDayAsAllDayEvent: this.fastingDayAsAllDayEvent,
+                fastingEventStartTime: this.fastingEventStartTime,
+                fastingEventDuration: this.fastingEventDuration
             };
 
             switch (format) {
@@ -342,7 +342,7 @@ function exporter() {
                     copyToClipboard(generateTSV(rows, this.selectedLocale)).then(() => this.showCopyStatus('TSV copied!'));
                     break;
                 case 'copy-excel':
-                    copyToClipboard(generateTSV(rows, this.selectedLocale)).then(() => this.showCopyStatus('Copied for Excel!'));
+                    copyToClipboard(generateTSV(rows, this.selectedLocale)).then(() => this.showCopyStatus('Copied for Spreadsheet!'));
                     break;
             }
         }

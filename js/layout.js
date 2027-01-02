@@ -106,7 +106,7 @@ layout.header = function () {
     </menu>
   </div>
   <div class="nav-dropdown" tabindex="0">
-    <i>newspaper</i>
+    <i id="news_icon">newspaper</i>
     <div>News</div>
     <menu id="news_menu" class="no-wrap left yellow2" onclick="document.activeElement.blur()">
       <hr>
@@ -206,13 +206,53 @@ function loadSites() {
     .catch(loadSitesFallback);
 }
 
+// Number of entries listed in the News menu, which are also the ones that light up the News icon
+const NEWS_MENU_LIMIT = 5;
+
+// Date and text identify an entry, so data/news.js needs no ids
+function newsKey({ date, text }) {
+  return `${date}|${text}`;
+}
+
+// Read news is stored apart from the "calendar" settings, so it is always remembered
+function getReadNews() {
+  try {
+    return JSON.parse(localStorage.getItem("readNews")) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function markNewsRead(key) {
+  const read = getReadNews();
+  if (read.includes(key)) return;
+  try {
+    localStorage.setItem("readNews", JSON.stringify([...read, key]));
+  } catch (e) {
+    console.log("markNewsRead error:", e);
+  }
+  updateNewsDots();
+}
+
+// The "unread" class draws the orange dot, see css/style.css
+function updateNewsDots() {
+  const read = getReadNews();
+  document.querySelectorAll("[data-news-key]").forEach((entry) => {
+    entry.classList.toggle("unread", !read.includes(entry.dataset.newsKey));
+  });
+  const hasUnread = (window.news || [])
+    .slice(0, NEWS_MENU_LIMIT)
+    .some((entry) => !read.includes(newsKey(entry)));
+  document.getElementById("news_icon").classList.toggle("unread", hasUnread);
+}
+
 // Lists the latest entries of data/news.js above "All news" in the News menu
 layout.news_menu_items = function (news) {
   return news
-    .slice(0, 5)
+    .slice(0, NEWS_MENU_LIMIT)
     .map(
       ({ date, text, link }) =>
-        `<a class="news-item" href="${escapeHtml(link || "news.html")}">
+        `<a class="news-item" data-news-key="${escapeHtml(newsKey({ date, text }))}" href="${escapeHtml(link || "news.html")}">
         <small class="yellow10-text">${escapeHtml(date)}</small>
         <span>${escapeHtml(text)}</span>
       </a>`,
@@ -228,7 +268,7 @@ layout.news_cards = function (news) {
         ? `<a class="yellow10-text" href="${escapeHtml(link)}">${escapeHtml(text)}</a>`
         : escapeHtml(text);
       return `
-  <article class="yellow2 border yellow10-border">
+  <article class="yellow2 border yellow10-border" data-news-key="${escapeHtml(newsKey({ date, text }))}">
     <time class="small" datetime="${escapeHtml(date)}">${escapeHtml(date)}</time>
     <p>${content}</p>
   </article>`;
@@ -243,6 +283,12 @@ function showNews() {
     .insertAdjacentHTML("afterbegin", layout.news_menu_items(news));
   const list = document.getElementById("news_list");
   if (list) list.innerHTML = layout.news_cards(news);
+  updateNewsDots();
+  // One listener covers both the menu entries and the news cards
+  document.addEventListener("click", (event) => {
+    const entry = event.target.closest("[data-news-key]");
+    if (entry) markNewsRead(entry.dataset.newsKey);
+  });
 }
 
 // The browser's own jump to #anchor happens while the page is still hidden, so it is repeated
