@@ -207,7 +207,7 @@ function loadSites() {
 }
 
 // Number of entries listed in the News menu, which are also the ones that light up the News icon
-const NEWS_MENU_LIMIT = 5;
+const NEWS_MENU_LIMIT = 15;
 
 // Date and text identify an entry, so data/news.js needs no ids
 function newsKey({ date, text }) {
